@@ -529,105 +529,92 @@ input[type="number"]::-webkit-outer-spin-button {
 	margin: 5px;
 }
 
-.time-selector {
-	display: inline-flex;
-	gap: 6px;
-	margin: 6px 0;
-	align-items: center;
+.time-range-container {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
 }
 
-.time-dropdown {
-	margin: 0 4px;
-	min-width: 52px; /* compact but wide enough for 00 */
-	max-width: 90px;
-	text-align: center;
-	border-radius: 999px; /* pill-style */
-	border: 1px solid rgba(0,0,0,0.08);
-	background-color: var(--box-toggle);
-	color: var(--text);
-	padding: 6px 8px;
-	font-family: monospace; /* ensures digits align */
-	font-size: 14px;
-	appearance: menulist-button;
-	vertical-align: middle;
-	box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset;
+.time-range-slider-container {
+    position: relative;
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
 }
 
-.time-range-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	width: 100%;
-	margin-bottom: 12px;
-	gap: 12px;
+.time-range-slider {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    background-color: #555;
+    border-radius: 3px;
 }
 
-.start-time-controls,
-.time-range-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
+.slider-track {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    border-radius: 3px;
 }
 
-.end-time-container {
-	margin-left: 0;
+.slider-range {
+    position: absolute;
+    height: 100%;
+    background-color: #4a90e2;
+    border-radius: 3px;
 }
 
-#start, #end {
-	min-width: 48px;
+.slider-handle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    background-color: #fff;
+    border: 2px solid #4a90e2;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 2;
 }
 
-.time-label {
-	margin: 0 6px;
-	font-size: 13px;
-	color: var(--text);
-	opacity: 0.85;
-	font-weight: 600;
+.slider-handle:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.5);
 }
 
-/* Make the header title stand out and align nicely with controls */
-.time-range-header .title {
-	text-align: left;
-	padding: 0;
-	background: transparent;
-	width: auto;
-	font-size: 18px;
-	margin: 0;
+.time-range-inputs {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
 }
 
-/* Responsive: stack controls on small screens */
-@media screen and (max-width: 520px) {
-	.time-range-header {
-		flex-direction: column;
-		align-items: stretch;
-	}
-	.time-selector {
-		justify-content: center;
-		flex-wrap: wrap;
-	}
+.time-input-group {
+    display: flex;
+    flex-direction: column;
 }
 
-/* Group that holds both Start and End controls inline */
-.time-controls-group {
-	display: flex;
-	align-items: center;
-	gap: 28px;
+.time-input-group label {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 4px;
 }
 
-.time-controls-group .start-time-controls,
-.time-controls-group .end-time-container {
-	display: flex;
-	align-items: center;
+.time-input {
+    width: 100px;
+    padding: 8px;
+    background-color: #333;
+    border: 1px solid #555;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
 }
 
-/* Slightly reduce label sizes when space is tight */
-@media screen and (max-width: 760px) {
-	.time-controls-group {
-		gap: 16px;
-	}
-	.time-label {
-		font-size: 12px;
-	}
+.time-input:focus {
+    outline: none;
+    border-color: #4a90e2;
 }
 
 #incorrectMsg,

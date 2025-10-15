@@ -164,51 +164,24 @@
             </div>
 
             <div class="advancedItem">
-                <div class="time-range-header">
+                <div class="time-range-container">
                     <strong id="rangeText" title="DASH Webm not supported">Download particular time-range</strong>
-                    <div class="time-controls-group">
-                        <div class="start-time-controls">
-                            <div class="time-range-row">
-                                <label id="start">Start</label>
-                                <div class="time-selector">
-                                    <span class="time-label">hh</span>
-                                    <select id="startHour" class="time-dropdown">
-                                        <option value="00">00</option>
-                                    </select>
-                                    :
-                                    <span class="time-label">mm</span>
-                                    <select id="startMinute" class="time-dropdown">
-                                        <option value="00">00</option>
-                                    </select>
-                                    :
-                                    <span class="time-label">ss</span>
-                                    <select id="startSecond" class="time-dropdown">
-                                        <option value="00">00</option>
-                                    </select>
-                                </div>
-                            </div>
+                    <div class="time-range-slider-container">
+                        <div class="time-range-slider">
+                            <div class="slider-track"></div>
+                            <div class="slider-range"></div>
+                            <div class="slider-handle" id="handle-start"></div>
+                            <div class="slider-handle" id="handle-end"></div>
                         </div>
-
-                        <div class="end-time-container">
-                            <div class="time-range-row">
-                                <label id="end">End</label>
-                                <div class="time-selector">
-                                    <span class="time-label">hh</span>
-                                    <select id="endHour" class="time-dropdown">
-                                        <option value="00">00</option>
-                                    </select>
-                                    :
-                                    <span class="time-label">mm</span>
-                                    <select id="endMinute" class="time-dropdown">
-                                        <option value="00">00</option>
-                                    </select>
-                                    :
-                                    <span class="time-label">ss</span>
-                                    <select id="endSecond" class="time-dropdown">
-                                        <option value="00">00</option>
-                                    </select>
-                                </div>
-                            </div>
+                    </div>
+                    <div class="time-range-inputs">
+                        <div class="time-input-group">
+                            <label for="start-time-input" id="start">Start</label>
+                            <input type="text" id="start-time-input" class="time-input" value="00:00:00">
+                        </div>
+                        <div class="time-input-group">
+                            <label for="end-time-input" id="end">End</label>
+                            <input type="text" id="end-time-input" class="time-input" value="00:02:50">
                         </div>
                     </div>
                 </div>

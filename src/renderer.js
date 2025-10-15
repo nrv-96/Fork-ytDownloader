@@ -38,12 +38,6 @@ const CONSTANTS = {
 		EXTRACT_SELECTION: "extractSelection",
 		EXTRACT_QUALITY_SELECT: "extractQualitySelect",
 		// Advanced Options
-		START_HOUR: "startHour",
-		START_MINUTE: "startMinute",
-		START_SECOND: "startSecond",
-		END_HOUR: "endHour",
-		END_MINUTE: "endMinute",
-		END_SECOND: "endSecond",
 		SUB_CHECKED: "subChecked",
 		QUIT_CHECKED: "quitChecked",
 		// Popups
@@ -136,7 +130,6 @@ class YtDownloaderApp {
 			console.log("yt-dlp path:", this.state.ytDlpPath);
 			console.log("ffmpeg path:", this.state.ffmpegPath);
 			this._loadSettings();
-			this._initTimeDropdowns();
 			this._addEventListeners();
 			ipcRenderer.send("ready-for-links");
 		} catch (error) {
@@ -338,7 +331,7 @@ class YtDownloaderApp {
 			this._populateFormatSelectors(metadata.formats || []);
 			this._displayInfoPanel();
 			if (metadata.duration) {
-				this._setTimeToVideoDuration(metadata.duration);
+				this.setupTimeRangeSlider(metadata.duration);
 			}
 		} catch (error) {
 			this._showError(error.message, url);
@@ -544,46 +537,22 @@ class YtDownloaderApp {
 		this._processQueue();
 	}
 
-	_initTimeDropdowns() {
-		const startHour = $("startHour"), endHour = $("endHour");
-		startHour.innerHTML = ""; endHour.innerHTML = "";
-		for (let i = 0; i <= 23; i++) {
-			const v = i.toString().padStart(2, '0');
-			startHour.innerHTML += `<option value="${v}">${v}</option>`;
-			endHour.innerHTML += `<option value="${v}">${v}</option>`;
-		}
-		const startMinute = $("startMinute"), endMinute = $("endMinute");
-		const startSecond = $("startSecond"), endSecond = $("endSecond");
-		startMinute.innerHTML = ""; endMinute.innerHTML = "";
-		startSecond.innerHTML = ""; endSecond.innerHTML = "";
-		for (let i = 0; i <= 59; i++) {
-			const v = i.toString().padStart(2, '0');
-			startMinute.innerHTML += `<option value="${v}">${v}</option>`;
-			endMinute.innerHTML += `<option value="${v}">${v}</option>`;
-			startSecond.innerHTML += `<option value="${v}">${v}</option>`;
-			endSecond.innerHTML += `<option value="${v}">${v}</option>`;
-		}
-	}
-
 	_updateDownloadOptionsFromUI() {
-		const startHour = $("startHour").value;
-		const startMinute = $("startMinute").value;
-		const startSecond = $("startSecond").value;
-		const endHour = $("endHour").value;
-		const endMinute = $("endMinute").value;
-		const endSecond = $("endSecond").value;
-		const startTime = startHour || startMinute || startSecond ? `${startHour}:${startMinute}:${startSecond}` : "";
-		const endTime = endHour || endMinute || endSecond ? `${endHour}:${endMinute}:${endSecond}` : "";
-		const duration = this.state.videoInfo.duration;
-		if (startTime || endTime) {
-			const start = startTime || "0";
-			const end = endTime || this._formatTime(duration);
-			this.state.downloadOptions.rangeCmd = `*${start}-${end}`;
+		const startTime = $("start-time-input").value;
+		const endTime = $("end-time-input").value;
+
+		// Only set download sections if the times are not the default start/end
+		const isStartTimeDefault = startTime === "00:00:00";
+		const isEndTimeDefault = this.state.videoInfo.duration ? endTime === this._formatTime(this.state.videoInfo.duration) : true;
+
+		if (!isStartTimeDefault || !isEndTimeDefault) {
+			this.state.downloadOptions.rangeCmd = `*${startTime}-${endTime}`;
 			this.state.downloadOptions.rangeOption = "--download-sections";
 		} else {
 			this.state.downloadOptions.rangeCmd = "";
 			this.state.downloadOptions.rangeOption = "";
 		}
+
 		if ($(CONSTANTS.DOM_IDS.SUB_CHECKED).checked) {
 			this.state.downloadOptions.subs = "--write-subs";
 			this.state.downloadOptions.subLangs = "--sub-langs all";
@@ -593,85 +562,42 @@ class YtDownloaderApp {
 		}
 	}
 
-	_formatTime(duration) {
-		const hrs = ~~(duration / 3600);
-		const mins = ~~((duration % 3600) / 60);
-		const secs = ~~duration % 60;
-		let ret = "";
-		if (hrs > 0) ret += `${hrs}:${mins < 10 ? "0" : ""}`;
-		ret += `${mins}:${secs < 10 ? "0" : ""}${secs}`;
-		return ret;
+	_formatTime(seconds) {
+		const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+		const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+		const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+		return `${h}:${m}:${s}`;
 	}
 
-	_setTimeToVideoDuration(duration) {
-		const hours = Math.floor(duration / 3600);
-		const minutes = Math.floor((duration % 3600) / 60);
-		const seconds = Math.floor(duration % 60);
-		this.state.videoInfo.durationHours = hours;
-		this.state.videoInfo.durationMinutes = minutes;
-		this.state.videoInfo.durationSeconds = seconds;
-		this._populateHourDropdowns(hours);
-		this._populateMinuteDropdowns(hours, minutes);
-		this._populateSecondDropdowns(hours, minutes, seconds);
-		$(CONSTANTS.DOM_IDS.END_HOUR).value = hours.toString().padStart(2, '0');
-		$(CONSTANTS.DOM_IDS.END_MINUTE).value = minutes.toString().padStart(2, '0');
-		$(CONSTANTS.DOM_IDS.END_SECOND).value = seconds.toString().padStart(2, '0');
-		// ⚠️ REMOVED: this._addTimeValidationListeners();
-	}
-
-	_populateHourDropdowns(maxHours) {
-		const sh = $(CONSTANTS.DOM_IDS.START_HOUR), eh = $(CONSTANTS.DOM_IDS.END_HOUR);
-		sh.innerHTML = ''; eh.innerHTML = '';
-		sh.appendChild(new Option('00', '00', true, true));
-		eh.appendChild(new Option('00', '00', true, true));
-		if (maxHours > 0) {
-			for (let i = 1; i <= maxHours; i++) {
-				const v = i.toString().padStart(2, '0');
-				sh.appendChild(new Option(v, v));
-				eh.appendChild(new Option(v, v));
-			}
+	_parseTime(timeStr) {
+		const parts = timeStr.split(':').map(Number);
+		if (parts.length === 3 && parts.every(p => !isNaN(p))) {
+			return parts[0] * 3600 + parts[1] * 60 + parts[2];
 		}
+		return 0; // Return 0 for invalid formats
 	}
 
-	_populateMinuteDropdowns(hours, maxMinutes) {
-		const sm = $(CONSTANTS.DOM_IDS.START_MINUTE), em = $(CONSTANTS.DOM_IDS.END_MINUTE);
-		sm.innerHTML = ''; em.innerHTML = '';
-		const limit = hours > 0 ? 59 : maxMinutes;
-		for (let i = 0; i <= limit; i++) {
-			const v = i.toString().padStart(2, '0');
-			sm.appendChild(new Option(v, v));
-			em.appendChild(new Option(v, v));
-		}
-	}
-
-	_populateSecondDropdowns(hours, minutes, maxSeconds) {
-		const ss = $(CONSTANTS.DOM_IDS.START_SECOND), es = $(CONSTANTS.DOM_IDS.END_SECOND);
-		ss.innerHTML = ''; es.innerHTML = '';
-		const limit = (hours > 0 || minutes > 0) ? 59 : maxSeconds;
-		for (let i = 0; i <= limit; i++) {
-			const v = i.toString().padStart(2, '0');
-			ss.appendChild(new Option(v, v));
-			es.appendChild(new Option(v, v));
-		}
-	}
 
 	_validateTimeSelectionOnDownload() {
-		if (!this.state.videoInfo.duration) return true;
+		if (!this.state.videoInfo.duration) return true; // No duration, no validation needed
 
-		const startHour = parseInt($(CONSTANTS.DOM_IDS.START_HOUR).value) || 0;
-		const startMinute = parseInt($(CONSTANTS.DOM_IDS.START_MINUTE).value) || 0;
-		const startSecond = parseInt($(CONSTANTS.DOM_IDS.START_SECOND).value) || 0;
-		const endHour = parseInt($(CONSTANTS.DOM_IDS.END_HOUR).value) || 0;
-		const endMinute = parseInt($(CONSTANTS.DOM_IDS.END_MINUTE).value) || 0;
-		const endSecond = parseInt($(CONSTANTS.DOM_IDS.END_SECOND).value) || 0;
+		const startTimeStr = $("start-time-input").value;
+		const endTimeStr = $("end-time-input").value;
 
-		const { durationHours, durationMinutes, durationSeconds } = this.state.videoInfo;
-		const durationInSeconds = durationHours * 3600 + durationMinutes * 60 + durationSeconds;
-		const startTimeInSeconds = startHour * 3600 + startMinute * 60 + startSecond;
-		const endTimeInSeconds = endHour * 3600 + endMinute * 60 + endSecond;
+		const startTimeInSeconds = this._parseTime(startTimeStr);
+		const endTimeInSeconds = this._parseTime(endTimeStr);
 
-		if (endTimeInSeconds > durationInSeconds) {
+		// Validate format (basic check)
+		if (startTimeStr.split(':').length !== 3 || endTimeStr.split(':').length !== 3) {
+			this._showPopup("Invalid time format. Please use HH:MM:SS.");
+			return false;
+		}
+
+		if (endTimeInSeconds > this.state.videoInfo.duration) {
 			this._showPopup("End time cannot exceed video duration.");
+			// Optionally, reset to max duration
+			$("end-time-input").value = this._formatTime(this.state.videoInfo.duration);
+			this.setupTimeRangeSlider(this.state.videoInfo.duration); // Redraw slider
 			return false;
 		}
 
@@ -681,6 +607,101 @@ class YtDownloaderApp {
 		}
 
 		return true;
+	}
+
+	setupTimeRangeSlider(duration) {
+		const slider = document.querySelector('.time-range-slider');
+		if (!slider) return; // Exit if slider element is not on the page
+
+		const handleStart = document.getElementById('handle-start');
+		const handleEnd = document.getElementById('handle-end');
+		const range = document.querySelector('.slider-range');
+		const startTimeInput = document.getElementById('start-time-input');
+		const endTimeInput = document.getElementById('end-time-input');
+
+		let dragging = null;
+
+		const updateSliderFromInputs = () => {
+			const startSeconds = this._parseTime(startTimeInput.value);
+			const endSeconds = this._parseTime(endTimeInput.value);
+
+			const startPercent = (startSeconds / duration) * 100;
+			const endPercent = (endSeconds / duration) * 100;
+
+			handleStart.style.left = `${Math.max(0, Math.min(100, startPercent))}%`;
+			handleEnd.style.left = `${Math.max(0, Math.min(100, endPercent))}%`;
+			range.style.left = handleStart.style.left;
+			range.style.width = `${parseFloat(handleEnd.style.left) - parseFloat(handleStart.style.left)}%`;
+		};
+
+		const updateInputsFromSlider = () => {
+			const startPercent = parseFloat(handleStart.style.left);
+			const endPercent = parseFloat(handleEnd.style.left);
+
+			const startSeconds = Math.round((startPercent / 100) * duration);
+			const endSeconds = Math.round((endPercent / 100) * duration);
+
+			startTimeInput.value = this._formatTime(startSeconds);
+			endTimeInput.value = this._formatTime(endSeconds);
+		};
+
+		const onMouseMove = (e) => {
+			if (!dragging) return;
+
+			const rect = slider.getBoundingClientRect();
+			let percent = ((e.clientX - rect.left) / rect.width) * 100;
+			percent = Math.max(0, Math.min(100, percent));
+
+			const startPercent = parseFloat(handleStart.style.left);
+			const endPercent = parseFloat(handleEnd.style.left);
+
+			if (dragging === handleStart) {
+				handleStart.style.left = `${Math.min(percent, endPercent)}%`;
+			} else {
+				handleEnd.style.left = `${Math.max(percent, startPercent)}%`;
+			}
+
+			range.style.left = `${handleStart.style.left}`;
+			range.style.width = `${parseFloat(handleEnd.style.left) - parseFloat(handleStart.style.left)}%`;
+
+			updateInputsFromSlider();
+		};
+
+		const onMouseUp = () => {
+			dragging = null;
+			document.removeEventListener('mousemove', onMouseMove);
+			document.removeEventListener('mouseup', onMouseUp);
+		};
+
+		const onMouseDown = (handle, event) => {
+			event.preventDefault();
+			dragging = handle;
+			document.addEventListener('mousemove', onMouseMove);
+			document.addEventListener('mouseup', onMouseUp);
+		};
+
+		// Clear previous listeners before adding new ones to prevent duplication
+		handleStart.replaceWith(handleStart.cloneNode(true));
+		handleEnd.replaceWith(handleEnd.cloneNode(true));
+		startTimeInput.replaceWith(startTimeInput.cloneNode(true));
+		endTimeInput.replaceWith(endTimeInput.cloneNode(true));
+
+		// Re-select elements after cloning
+		const newHandleStart = document.getElementById('handle-start');
+		const newHandleEnd = document.getElementById('handle-end');
+		const newStartTimeInput = document.getElementById('start-time-input');
+		const newEndTimeInput = document.getElementById('end-time-input');
+
+		newHandleStart.addEventListener('mousedown', (e) => onMouseDown(newHandleStart, e));
+		newHandleEnd.addEventListener('mousedown', (e) => onMouseDown(newHandleEnd, e));
+
+		newStartTimeInput.addEventListener('change', updateSliderFromInputs);
+		newEndTimeInput.addEventListener('change', updateSliderFromInputs);
+
+		// Initial setup
+		newStartTimeInput.value = this._formatTime(0);
+		newEndTimeInput.value = this._formatTime(duration);
+		updateSliderFromInputs();
 	}
 
 	_resetUIForNewLink() {
