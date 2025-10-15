@@ -531,59 +531,103 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .time-selector {
 	display: inline-flex;
-	margin: 5px 0;
+	gap: 6px;
+	margin: 6px 0;
 	align-items: center;
 }
 
 .time-dropdown {
-	margin: 0 2px;
-	width: 55px; /* Increased width to show both zeros */
+	margin: 0 4px;
+	min-width: 52px; /* compact but wide enough for 00 */
+	max-width: 90px;
 	text-align: center;
-	border-radius: 5px;
-	border: 1px solid var(--border);
+	border-radius: 999px; /* pill-style */
+	border: 1px solid rgba(0,0,0,0.08);
 	background-color: var(--box-toggle);
 	color: var(--text);
-	padding: 5px 2px; /* Adjusted padding */
-	font-family: monospace; /* Use monospace font to ensure digits align properly */
+	padding: 6px 8px;
+	font-family: monospace; /* ensures digits align */
 	font-size: 14px;
 	appearance: menulist-button;
 	vertical-align: middle;
-	letter-spacing: 1px; /* Add letter spacing to ensure digits don't overlap */
+	box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset;
 }
 
 .time-range-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin-bottom: 15px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	margin-bottom: 12px;
+	gap: 12px;
 }
 
-.start-time-controls {
-    display: flex;
-    align-items: center;
+.start-time-controls,
+.time-range-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
 
 .end-time-container {
-    margin-left: 20px;
-    margin-top: 5px;
-}
-
-.time-range-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+	margin-left: 0;
 }
 
 #start, #end {
-    min-width: 50px;
+	min-width: 48px;
 }
 
 .time-label {
-	margin: 0 2px;
-	font-size: 12px;
+	margin: 0 6px;
+	font-size: 13px;
 	color: var(--text);
-	opacity: 0.8;
+	opacity: 0.85;
+	font-weight: 600;
+}
+
+/* Make the header title stand out and align nicely with controls */
+.time-range-header .title {
+	text-align: left;
+	padding: 0;
+	background: transparent;
+	width: auto;
+	font-size: 18px;
+	margin: 0;
+}
+
+/* Responsive: stack controls on small screens */
+@media screen and (max-width: 520px) {
+	.time-range-header {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.time-selector {
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+}
+
+/* Group that holds both Start and End controls inline */
+.time-controls-group {
+	display: flex;
+	align-items: center;
+	gap: 28px;
+}
+
+.time-controls-group .start-time-controls,
+.time-controls-group .end-time-container {
+	display: flex;
+	align-items: center;
+}
+
+/* Slightly reduce label sizes when space is tight */
+@media screen and (max-width: 760px) {
+	.time-controls-group {
+		gap: 16px;
+	}
+	.time-label {
+		font-size: 12px;
+	}
 }
 
 #incorrectMsg,
